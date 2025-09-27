@@ -1,9 +1,7 @@
-import Foundation
+import UIKit
 
-final class MockData {
-    static let shared = MockData()
-    private init() {}
-    let mockCategories: [TrackerCategory] = [
+extension TrackerCategory {
+    static var mockCategories: [TrackerCategory] = [
         TrackerCategory(
             title: "Домашние дела",
             trackers: [
@@ -25,7 +23,7 @@ final class MockData {
                         WeekDays.saturday
                     ]),
             ]),
-
+        
         TrackerCategory(
             title: "Учёба",
             trackers: [

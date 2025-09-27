@@ -58,14 +58,16 @@ extension TextFieldCell: UITextFieldDelegate {
             textField.text = ""
             return true
         }
-        if canSubmit {
+        if !canSubmit  {
+            return false
+        } else {
             if !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 delegate?.setTrackerTitle(text)
+            } else {
+                delegate?.setTrackerTitle("")
             }
             textField.resignFirstResponder()
             return true
-        } else {
-            return false
         }
     }
     func textField(

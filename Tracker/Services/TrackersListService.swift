@@ -1,9 +1,14 @@
 import Foundation
 
 final class TrackersListService {
+    // MARK: - Variables
     static let shared = TrackersListService()
+    var categories = TrackerCategory.mockCategories
+    
+    // MARK: - Initialization
     private init(){}
-    var categories = MockData.shared.mockCategories
+    
+    // MARK: - Methods
     func addTrackerInCategory(trackerCategory: TrackerCategory) {
         categories.append(trackerCategory)
     }

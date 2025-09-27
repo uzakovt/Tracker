@@ -100,10 +100,6 @@ final class TrackersController: UIViewController {
         picker.locale = Locale(identifier: "ru_RU")
         picker.addTarget(
             self, action: #selector(dateValueChanged), for: .valueChanged)
-        let label = UILabel()
-        label.font = .systemFont(ofSize: 12)
-        label.text = CustomDateFormatter.dateFormatter.string(from: picker.date)
-
         return picker
     }()
 

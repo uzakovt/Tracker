@@ -30,18 +30,18 @@ final class AddTrackerViewController: UIViewController {
     }
     //MARK: - UI Components
     private lazy var createButton: UIButton = {
-        let button = UIButton(type: .system)
+        let button = AddTrackerButton(type: .system)
         button.translatesAutoresizingMaskIntoConstraints = false
         button.setTitle("Создать", for: .normal)
         button.titleLabel?.font = .systemFont(ofSize: 16, weight: .medium)
-        button.backgroundColor = .label
-        button.tintColor = .systemBackground
         button.layer.cornerRadius = 16
+        button.clipsToBounds = true
         button.isEnabled = false
         button.addTarget(
             self, action: #selector(createTapped), for: .touchUpInside)
         return button
     }()
+
     private lazy var cancelButton: UIButton = {
         let button = UIButton(type: .system)
         button.translatesAutoresizingMaskIntoConstraints = false
@@ -75,7 +75,9 @@ final class AddTrackerViewController: UIViewController {
             TextFieldCell.self, forCellReuseIdentifier: textFieldCellId)
         tableView.register(
             UITableViewCell.self, forCellReuseIdentifier: basicCellId)
-        tableView.register(ErrorFooterView.self, forHeaderFooterViewReuseIdentifier: ErrorFooterView.reuseIdentifier)
+        tableView.register(
+            ErrorFooterView.self,
+            forHeaderFooterViewReuseIdentifier: ErrorFooterView.reuseIdentifier)
         tableView.keyboardDismissMode = .onDrag
         tableView.backgroundColor = .systemBackground
         tableView.layer.masksToBounds = true
@@ -127,7 +129,7 @@ final class AddTrackerViewController: UIViewController {
             titleLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             titleLabel.topAnchor.constraint(
                 equalTo: view.topAnchor, constant: 24),
-            
+
             tableView.topAnchor.constraint(
                 equalTo: titleLabel.topAnchor, constant: 16),
             tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
@@ -143,11 +145,14 @@ final class AddTrackerViewController: UIViewController {
             buttonStackView.heightAnchor.constraint(equalToConstant: 60),
         ])
     }
-    
+
     //MARK: - objc Methods
     @objc func createTapped() {
-        let tracker = Tracker(id: UUID(), title: trackerTitle, color: .cyan, emoji: "🙂", schedule: selectedDays)
-        let category = TrackerCategory(title: "Важное но заглушка", trackers: [tracker])
+        let tracker = Tracker(
+            id: UUID(), title: trackerTitle, color: .cyan, emoji: "🙂",
+            schedule: selectedDays)
+        let category = TrackerCategory(
+            title: "Важное но заглушка", trackers: [tracker])
         delegate?.didCreateTracker(tracker: category)
         dismiss(animated: true)
     }
@@ -190,10 +195,16 @@ extension AddTrackerViewController: UITableViewDataSource, UITableViewDelegate {
         case .pickers: return 2
         }
     }
-    
-    func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {
+
+    func tableView(
+        _ tableView: UITableView, viewForFooterInSection section: Int
+    ) -> UIView? {
         if Section(rawValue: section) == .name {
-            guard let footer = tableView.dequeueReusableHeaderFooterView(withIdentifier: ErrorFooterView.reuseIdentifier) as? ErrorFooterView else { return UITableViewHeaderFooterView() }
+            guard
+                let footer = tableView.dequeueReusableHeaderFooterView(
+                    withIdentifier: ErrorFooterView.reuseIdentifier)
+                    as? ErrorFooterView
+            else { return UITableViewHeaderFooterView() }
             footer.configure(with: "Ограничение 38 символов")
             return footer
         }
@@ -260,8 +271,6 @@ extension AddTrackerViewController: UITableViewDataSource, UITableViewDelegate {
     ) -> CGFloat {
         return 75
     }
-    
-    
 
     func tableView(
         _ tableView: UITableView, heightForFooterInSection section: Int
@@ -279,7 +288,3 @@ extension AddTrackerViewController: TextFieldCellDelegate {
         })
     }
 }
-
-
-
-
