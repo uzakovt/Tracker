@@ -1,6 +1,9 @@
 import UIKit
 
 final class ScheduleDayCell: UITableViewCell {
+    
+    static let id = "ScheduleDayCell"
+    
     //MARK: - UI Components
     lazy var titleLabel: UILabel = {
         let title = UILabel()
