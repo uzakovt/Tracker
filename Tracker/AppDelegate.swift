@@ -1,16 +1,20 @@
-
+import CoreData
 import UIKit
 
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
 
     var window: UIWindow?
-    
+
     func application(
         _ application: UIApplication,
-        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
+        didFinishLaunchingWithOptions launchOptions: [UIApplication
+            .LaunchOptionsKey: Any]?
     ) -> Bool {
-        true
+        DaysValueTransformer.register()
+        ColorValueTransformer.register()
+        CoreDataService.shared.initializeContainer()
+        return true
     }
 
     func application(
@@ -30,4 +34,6 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         _ application: UIApplication,
         didDiscardSceneSessions sceneSessions: Set<UISceneSession>
     ) {}
+
+    
 }

@@ -1,10 +1,3 @@
-//
-//  ViewController.swift
-//  Tracker
-//
-//  Created by Temurbek Uzakov on 10/09/2025.
-//
-
 import UIKit
 
 final class LaunchScreen: UIViewController {

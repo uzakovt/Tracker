@@ -1,13 +1,11 @@
 import Foundation
 
 protocol TrackersControllerProtocol: AnyObject {
-    func checkIfTrackerCompletedOnDate(for trackerId: UUID) -> Bool
     func getSelectedDate() -> Date
 
 }
 protocol TrackersCollectionViewHelperProtocol {
-    func filterCategories(with date: Date, searchText: String) -> Bool
-    func reloadData() -> Bool
+    func filterCategories(with date: Date, searchText: String) -> Int
 }
 
 protocol TrackerCellDelegate: AnyObject {

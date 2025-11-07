@@ -89,7 +89,9 @@ final class TrackerScheduleViewController: UIViewController {
     
     //MARK: - Methods
     @objc private func doneTapped() {
-        onDone?(selected)
+        onDone?(selected.sorted {weekday1, weekday2 in
+            weekday1.rawValue < weekday2.rawValue
+        })
         dismiss(animated: true)
     }
 

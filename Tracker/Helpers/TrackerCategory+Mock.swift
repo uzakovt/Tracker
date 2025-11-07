@@ -6,19 +6,19 @@ extension TrackerCategory {
             title: "Домашние дела",
             trackers: [
                 Tracker(
-                    id: UUID(), title: "Полив растений", color: .green,
+                    id: UUID(), title: "Полив растений", color: .CS_01,
                     emoji: "🍄",
                     schedule: [
                         WeekDays.monday, WeekDays.wednesday, WeekDays.friday,
                     ]),
                 Tracker(
-                    id: UUID(), title: "Уборка комнаты", color: .magenta,
+                    id: UUID(), title: "Уборка комнаты", color: .CS_02,
                     emoji: "🍅",
                     schedule: [
                         WeekDays.monday, WeekDays.thursday,
                     ]),
                 Tracker(
-                    id: UUID(), title: "Стирка (длинное название для теста)", color: .cyan, emoji: "🍏",
+                    id: UUID(), title: "Стирка (длинное название для теста)", color: .CS_03, emoji: "🍏",
                     schedule: [
                         WeekDays.saturday
                     ]),
@@ -28,14 +28,14 @@ extension TrackerCategory {
             title: "Учёба",
             trackers: [
                 Tracker(
-                    id: UUID(), title: "Чтение книги", color: .systemMint,
+                    id: UUID(), title: "Чтение книги", color: .CS_04,
                     emoji: "🥬",
                     schedule: [
                         WeekDays.monday, WeekDays.tuesday, WeekDays.wednesday,
                         WeekDays.thursday,
                     ]),
                 Tracker(
-                    id: UUID(), title: "Поход в библиотеку", color: .systemYellow,
+                    id: UUID(), title: "Поход в библиотеку", color: .CS_05,
                     emoji: "🌶️",
                     schedule: [
                         WeekDays.friday
@@ -45,7 +45,7 @@ extension TrackerCategory {
             title: "Другое",
             trackers: [
                 Tracker(
-                    id: UUID(), title: "Играть в CS2", color: .systemMint,
+                    id: UUID(), title: "Играть в CS2", color: .CS_07,
                     emoji: "🍒",
                     schedule: [
                         WeekDays.saturday, WeekDays.sunday,

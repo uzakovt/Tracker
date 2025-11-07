@@ -7,6 +7,7 @@ protocol TextFieldCellDelegate: AnyObject {
 final class TextFieldCell: UITableViewCell {
     //MARK: - Variables
     weak var delegate: TextFieldCellDelegate?
+    static let id = "TextFieldCell"
     var canSubmit: Bool = true
     let maxLength = 38
 

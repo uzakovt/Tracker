@@ -4,9 +4,9 @@ import UIKit
 final class TrackersController: UIViewController {
     //MARK: - Variables
     var collectionViewHelper: TrackersListCollectionHelper?
-    let trackersRecordService = TrackersRecordService.shared
-    let trackersService = TrackersListService.shared
-
+    var coreDataService: CoreDataService?
+    private var searchDebounceWorkItem: DispatchWorkItem?
+    
     //MARK: - UI Components
     private lazy var trackersCollectionView: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
@@ -16,12 +16,14 @@ final class TrackersController: UIViewController {
         cv.alwaysBounceVertical = true
         cv.register(
             TrackerCollectionViewCell.self,
-            forCellWithReuseIdentifier: TrackerCollectionViewCell.identifier)
+            forCellWithReuseIdentifier: TrackerCollectionViewCell.identifier
+        )
         cv.register(
             CategoryTitleSupplementaryView.self,
             forSupplementaryViewOfKind: UICollectionView
                 .elementKindSectionHeader,
-            withReuseIdentifier: CategoryTitleSupplementaryView.id)
+            withReuseIdentifier: CategoryTitleSupplementaryView.id
+        )
         cv.translatesAutoresizingMaskIntoConstraints = false
         return cv
     }()
@@ -61,18 +63,21 @@ final class TrackersController: UIViewController {
             attributes: [
                 .foregroundColor: UIColor.gray,
                 .font: UIFont.systemFont(ofSize: 17),
-            ])
+            ]
+        )
         textField.backgroundColor = .ypLightGray.withAlphaComponent(0.12)
         textField.attributedPlaceholder = attributePlaceholder
         textField.leftView = UIImageView(
-            image: UIImage(systemName: "magnifyingglass"))
+            image: UIImage(systemName: "magnifyingglass")
+        )
         textField.leftView?.tintColor = .gray
         textField.clearButtonMode = .whileEditing
         if let clearButton = textField.value(forKey: "clearButton") as? UIButton
         {
             clearButton.setImage(
                 UIImage(
-                    systemName: "xmark.circle.fill"),
+                    systemName: "xmark.circle.fill"
+                ),
                 for: .normal
             )
             clearButton.tintColor = .gray
@@ -87,8 +92,10 @@ final class TrackersController: UIViewController {
     }()
     private lazy var addTrackerButton: UIBarButtonItem = {
         let button = UIBarButtonItem(
-            barButtonSystemItem: .add, target: self,
-            action: #selector(didTapAddButton))
+            barButtonSystemItem: .add,
+            target: self,
+            action: #selector(didTapAddButton)
+        )
         button.tintColor = .black
         button.width = 42
         return button
@@ -99,7 +106,10 @@ final class TrackersController: UIViewController {
         picker.preferredDatePickerStyle = .compact
         picker.locale = Locale(identifier: "ru_RU")
         picker.addTarget(
-            self, action: #selector(dateValueChanged), for: .valueChanged)
+            self,
+            action: #selector(dateValueChanged),
+            for: .valueChanged
+        )
         return picker
     }()
 
@@ -107,22 +117,7 @@ final class TrackersController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         setupUI()
-        let helper = TrackersListCollectionHelper()
-        helper.view = self
-        trackersCollectionView.dataSource = helper
-        trackersCollectionView.delegate = helper
-        if !helper.reloadData() {
-            showEmptyDataPlaceHolder(isFilter: false, state: true)
-        } else {
-            let foundData = helper.filterCategories(
-                with: datePicker.date,
-                searchText: searchBarView.searchTextField.text ?? "")
-            trackersCollectionView.reloadData()
-            showEmptyDataPlaceHolder(isFilter: true, state: foundData)
-        }
-        self.collectionViewHelper = helper
-        searchBarView.delegate = self
-
+        initDependancies()
     }
 
     //MARK: - Setup UI
@@ -130,7 +125,9 @@ final class TrackersController: UIViewController {
         view.backgroundColor = .white
         navigationItem.setLeftBarButton(addTrackerButton, animated: false)
         navigationItem.setRightBarButton(
-            UIBarButtonItem(customView: datePicker), animated: false)
+            UIBarButtonItem(customView: datePicker),
+            animated: false
+        )
 
         // Large title stack
 
@@ -140,7 +137,11 @@ final class TrackersController: UIViewController {
         header.alignment = .fill
         header.isLayoutMarginsRelativeArrangement = true
         header.layoutMargins = UIEdgeInsets(
-            top: 8, left: 8, bottom: 8, right: 8)
+            top: 8,
+            left: 8,
+            bottom: 8,
+            right: 8
+        )
         header.translatesAutoresizingMaskIntoConstraints = false
 
         let largeTitle = UILabel()
@@ -165,36 +166,49 @@ final class TrackersController: UIViewController {
 
             //ContainerView
             containerView.topAnchor.constraint(
-                equalTo: view.safeAreaLayoutGuide.topAnchor),
+                equalTo: view.safeAreaLayoutGuide.topAnchor
+            ),
             containerView.leadingAnchor.constraint(
-                equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+                equalTo: view.safeAreaLayoutGuide.leadingAnchor
+            ),
             containerView.trailingAnchor.constraint(
-                equalTo: view.safeAreaLayoutGuide.trailingAnchor),
+                equalTo: view.safeAreaLayoutGuide.trailingAnchor
+            ),
             containerView.bottomAnchor.constraint(
-                equalTo: view.safeAreaLayoutGuide.bottomAnchor),
+                equalTo: view.safeAreaLayoutGuide.bottomAnchor
+            ),
 
             //Header stackview
             header.topAnchor.constraint(equalTo: containerView.topAnchor),
             header.leadingAnchor.constraint(
-                equalTo: containerView.leadingAnchor),
+                equalTo: containerView.leadingAnchor
+            ),
             header.trailingAnchor.constraint(
-                equalTo: containerView.trailingAnchor),
+                equalTo: containerView.trailingAnchor
+            ),
 
             //TrackersCollectionView
             trackersCollectionView.topAnchor.constraint(
-                equalTo: header.bottomAnchor, constant: 8),
+                equalTo: header.bottomAnchor,
+                constant: 8
+            ),
             trackersCollectionView.leadingAnchor.constraint(
-                equalTo: containerView.leadingAnchor),
+                equalTo: containerView.leadingAnchor
+            ),
             trackersCollectionView.trailingAnchor.constraint(
-                equalTo: containerView.trailingAnchor),
+                equalTo: containerView.trailingAnchor
+            ),
             trackersCollectionView.bottomAnchor.constraint(
-                equalTo: containerView.bottomAnchor),
+                equalTo: containerView.bottomAnchor
+            ),
 
             //No Data placeholder
             stackView.centerXAnchor.constraint(
-                equalTo: containerView.safeAreaLayoutGuide.centerXAnchor),
+                equalTo: containerView.safeAreaLayoutGuide.centerXAnchor
+            ),
             stackView.centerYAnchor.constraint(
-                equalTo: containerView.safeAreaLayoutGuide.centerYAnchor),
+                equalTo: containerView.safeAreaLayoutGuide.centerYAnchor
+            ),
 
         ])
 
@@ -203,38 +217,62 @@ final class TrackersController: UIViewController {
     //MARK: - Actions
     @objc private func dateValueChanged(_ sender: UIDatePicker) {
         getCurrentFileteredData(
-            search: searchBarView.text, date: datePicker.date)
-
+            search: searchBarView.text,
+            date: datePicker.date
+        )
     }
 
     @objc private func didTapAddButton() {
         let addTrackerVC = AddTrackerViewController()
         addTrackerVC.modalPresentationStyle = .pageSheet
         addTrackerVC.isModalInPresentation = true
-        addTrackerVC.delegate = self
         present(addTrackerVC, animated: true)
     }
 
     //MARK: - Methods
+    private func initDependancies() {
+        let helper = TrackersListCollectionHelper()
+        helper.view = self
+        let cs = CoreDataService.shared
+        cs.setUpDelegate(self)
+        self.coreDataService = cs
+        helper.coreDataService = cs
+        trackersCollectionView.dataSource = helper
+        trackersCollectionView.delegate = helper
+        self.collectionViewHelper = helper
+        searchBarView.delegate = self
+        _ = helper.filterCategories(with: Date(), searchText: "")
+        showEmptyDataPlaceHolder()
+    }
     private func getCurrentFileteredData(search: String?, date: Date) {
+        DispatchQueue.main.async {
+            _ = self.setFiltersForData(search: search ?? "", date: date)
+            self.trackersCollectionView.reloadData()
+            self.showEmptyDataPlaceHolder()
+        }
+    }
+
+    private func setFiltersForData(search: String?, date: Date) -> Int {
         guard
-            let foundTrackers = collectionViewHelper?.filterCategories(
+            let foundTrackers = self.collectionViewHelper?.filterCategories(
                 with: date,
                 searchText: search ?? ""
             )
-        else { return }
-        trackersCollectionView.reloadData()
-        showEmptyDataPlaceHolder(isFilter: true, state: foundTrackers)
+        else { return 0 }
 
+        return foundTrackers
     }
-    private func showEmptyDataPlaceHolder(isFilter: Bool, state: Bool) {
+    private func showEmptyDataPlaceHolder() {
+        let isEmpty =
+            (coreDataService?.isTrackersFetchedResultsControllerEmpty ?? 0) == 0
+        let isFilter = (coreDataService?.totalTrackersCount() ?? 0) != 0
         emptyListIV.image =
             isFilter
             ? UIImage(resource: .noDataFound) : UIImage(resource: .emptyList)
         emptyListLabel.text =
             isFilter ? "Ничего не найдено" : "Что будем отслеживать?"
 
-        stackView.isHidden = state
+        stackView.isHidden = !isEmpty
     }
 }
 
@@ -258,28 +296,38 @@ extension TrackersController: UISearchBarDelegate {
         searchBarView.resignFirstResponder()
         getCurrentFileteredData(search: searchBar.text, date: datePicker.date)
     }
-}
-
-//MARK: - AddTrackerControllerDelegate
-extension TrackersController: AddTrackerControllerDelegate {
-    func didCreateTracker(tracker: TrackerCategory) {
-        trackersService.addTrackerInCategory(trackerCategory: tracker)
-        _ = collectionViewHelper?.reloadData()
-        _ = collectionViewHelper?.filterCategories(
-            with: datePicker.date, searchText: searchBarView.text ?? "")
-        trackersCollectionView.reloadData()
+    func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {
+        searchDebounceWorkItem?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            guard let self = self else { return }
+            self.getCurrentFileteredData(
+                search: searchText,
+                date: self.datePicker.date
+            )
+        }
+        searchDebounceWorkItem = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: work)
     }
 }
 
 //MARK: - TrackerCellDelegate
 extension TrackersController: TrackerCellDelegate {
     func changeTrackerCompletionState(
-        for tracker: UUID, to state: Bool, indexPath: IndexPath
+        for tracker: UUID,
+        to state: Bool,
+        indexPath: IndexPath
     ) {
-        let record = TrackerRecord(
-            trackerId: tracker, date: datePicker.date)
-        trackersRecordService.changeCompletionState(for: record, state: state)
-        trackersCollectionView.reloadItems(at: [indexPath])
+        if state {
+            coreDataService?.addRecord(
+                trackerID: tracker,
+                date: datePicker.date
+            )
+        } else {
+            coreDataService?.removeRecord(
+                trackerID: tracker,
+                date: datePicker.date
+            )
+        }
     }
 }
 
@@ -288,14 +336,47 @@ extension TrackersController: TrackersControllerProtocol {
     func getSelectedDate() -> Date {
         return datePicker.date
     }
+}
 
-    func checkIfTrackerCompletedOnDate(for trackerId: UUID) -> Bool {
-        let isCompleted = trackersRecordService.completedTrackers.contains {
-            record in
-            let isSameDate = Calendar.current.isDate(
-                record.date, inSameDayAs: datePicker.date)
-            return record.trackerId == trackerId && isSameDate
+extension TrackersController: CoreDataServiceDelegate {
+
+    func didUpdateTrackers(_ update: TrackerStoreUpdate) {
+        DispatchQueue.main.async {
+            self.showEmptyDataPlaceHolder()
+            self.trackersCollectionView.performBatchUpdates {
+                if !update.deletedSections.isEmpty {
+                    self.trackersCollectionView.deleteSections(
+                        update.deletedSections
+                    )
+                }
+                if !update.insertedSections.isEmpty {
+                    self.trackersCollectionView.insertSections(
+                        update.insertedSections
+                    )
+                }
+
+                if !update.insertedIndexes.isEmpty {
+                    self.trackersCollectionView.insertItems(
+                        at: update.insertedIndexes
+                    )
+                }
+                if !update.deletedIndexes.isEmpty {
+                    self.trackersCollectionView.deleteItems(
+                        at: update.deletedIndexes
+                    )
+                }
+                if !update.updatedIndexes.isEmpty {
+                    self.trackersCollectionView.reloadItems(
+                        at: update.updatedIndexes
+                    )
+                }
+                for move in update.movedIndexes {
+                    self.trackersCollectionView.moveItem(
+                        at: move.from,
+                        to: move.to
+                    )
+                }
+            }
         }
-        return isCompleted
     }
 }
